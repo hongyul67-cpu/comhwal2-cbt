@@ -204,10 +204,11 @@ function startReviewExam() {
 
 /* ---------- 시작 화면 ---------- */
 var MODES = [
-  { nm: '🎲 실전 모의고사(랜덤)', ds: '40문항 · 40분 · 2과목', counts: { comp: 20, excel: 20 }, min: 40, best: true },
-  { nm: '🎲 하프 모의고사', ds: '20문항 · 20분 · 2과목', counts: { comp: 10, excel: 10 }, min: 20, best: true },
+  // 공부 순서대로: 과목별 → 하프 → 실전
   { nm: '1과목 컴퓨터 일반만', ds: '20문항 · 20분', counts: { comp: 20 }, min: 20, best: false },
   { nm: '2과목 스프레드시트만', ds: '20문항 · 20분', counts: { excel: 20 }, min: 20, best: false },
+  { nm: '🎲 하프 모의고사', ds: '20문항 · 20분 · 2과목', counts: { comp: 10, excel: 10 }, min: 20, best: true },
+  { nm: '🎲 실전 모의고사(랜덤)', ds: '40문항 · 40분 · 2과목', counts: { comp: 20, excel: 20 }, min: 40, best: true },
 ];
 function makeCard(title, desc, color, onclick) {
   var el = document.createElement('div');
