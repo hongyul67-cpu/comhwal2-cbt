@@ -330,7 +330,7 @@ var FIGS = (function () {
       s += callout(386, by + 40, 360, 218, '알림 영역', { a: 'm', size: 14 });
       s += callout(456, by + 40, 456, 206, '', { a: 'e', size: 14 }) + t(460, 234, '바탕 화면 보기', { a: 'e', size: 13, c: C.orange, b: 1 });
       s += box(318, 40, 150, 62, { fill: C.yellowL, c: C.grayM, w: 1, r: 6 }) +
-        t(393, 60, '상·하·좌·우로 이동', { a: 'm', size: 13, halo: false }) + t(393, 84, '화면의 50%까지', { a: 'm', size: 13, halo: false });
+        t(393, 60, 'Windows 11: 아래쪽 고정', { a: 'm', size: 13, halo: false }) + t(393, 84, '정렬만 가운데·왼쪽', { a: 'm', size: 13, halo: false });
       return F.svg(480, 250, s);
     } };
 

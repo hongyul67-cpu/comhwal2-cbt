@@ -50,7 +50,7 @@ function roundPool(subj) {
   var out = [];
   PAST.rounds.forEach(function (r) {
     (r.qs || []).forEach(function (x) {
-      if (!subj || x.subj === subj) out.push({ subj: x.subj, subjName: SUBJ_NAME[x.subj], q: x.q, o: x.o, a: x.a, ex: x.ex, unit: r.name, ver: x.ver, dan: x.dan });
+      if (!subj || x.subj === subj) out.push({ subj: x.subj, subjName: SUBJ_NAME[x.subj], q: x.q, o: x.o, a: x.a, ex: x.ex, unit: r.name, ver: x.ver, dan: x.dan, k27: x.k27, k27n: x.k27n });
     });
   });
   return out;
@@ -129,14 +129,21 @@ function makeQ(item, keepOrder, rnd) {
   return {
     subj: item.subj, subjName: item.subjName || SUBJ_NAME[item.subj], unit: item.unit,
     q: item.q, opts: opts, ans: opts.findIndex(function (o) { return o.correct; }),
-    ex: ex, sel: null, flag: false, ver: item.ver,
+    ex: ex, sel: null, flag: false, ver: item.ver, k27: item.k27, k27n: item.k27n,
   };
 }
 /* 2016~2020 기출(Windows 7·엑셀 2010 시절)은 지문을 원문 그대로 두고 작은 표시만 붙인다.
-   정답이 Windows 10·엑셀 2021 에서도 같은 문항만 실었다 — 달라지는 문항은 전사할 때 뺐다. */
+   전사할 때 Windows 10·엑셀 2021 에서도 정답이 같은 문항만 실었다 — 달라지는 문항은 그때 뺐다.
+   2027 출제기준(Windows 11, 2027-01-01~)에 맞춰 k27 표시를 더했다.
+     k27:'out'   — 2027 기준에서 빠진 범위(멀티미디어 개요·특징·하드웨어·응용 프로그램)
+     k27:'win11' — Windows 11 에서 화면·메뉴가 달라진 문항, k27n 에 달라진 점 */
 var VER_LABEL = { win7: '원문: Windows 7 기준', xl2010: '원문: Excel 2010 기준' };
 function verTag(q) {
-  return (q && VER_LABEL[q.ver]) ? '<div class="vertag">📎 ' + VER_LABEL[q.ver] + ' · 정답은 지금 버전에서도 같아요</div>' : '';
+  if (!q) return '';
+  var s = VER_LABEL[q.ver] ? '<div class="vertag">📎 ' + VER_LABEL[q.ver] + ' · 정답은 Windows 10 · 엑셀 2021 로 확인한 문항이에요</div>' : '';
+  if (q.k27 === 'out') s += '<div class="vertag k27">📌 2027 출제기준(2027-01-01~)에서 빠진 범위예요 — 참고로만 풀어 보세요</div>';
+  if (q.k27 === 'win11') s += '<div class="vertag k27">🪟 Windows 11 에서는 달라요 — ' + (q.k27n || '') + '</div>';
+  return s;
 }
 function normTxt(t) { return String(t == null ? '' : t).replace(/<[^>]*>/g, '').replace(/[\s'"‘’“”·.,?]/g, ''); }
 function dupKey(x) { return normTxt(x.q).slice(0, 40) + '|' + normTxt(x.o[x.a]).slice(0, 15); }
@@ -328,7 +335,7 @@ function startPastRound(id) {
   if (!r || !r.qs || !r.qs.length) { alert('해당 회차를 불러오지 못했습니다.'); return; }
   var mins = r.minutes || 40;
   var on = mixOn(), rnd = mixRnd('round:' + id);
-  var src = r.qs.map(function (x) { return { subj: x.subj, q: x.q, o: x.o, a: x.a, ex: x.ex, unit: r.name, ver: x.ver }; });
+  var src = r.qs.map(function (x) { return { subj: x.subj, q: x.q, o: x.o, a: x.a, ex: x.ex, unit: r.name, ver: x.ver, k27: x.k27, k27n: x.k27n }; });
   if (on) src = shuffledBy(src, rnd);
   exam = {
     qs: src.map(function (x) { return makeQ(x, !on, rnd); }),
