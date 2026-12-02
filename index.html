@@ -184,6 +184,7 @@
         <input type="checkbox" id="examMix" checked> 기출 회차도 문제·보기 순서 섞기</label>
       <div id="examMixNote" style="color:var(--tx2);font-size:12.5px;margin:0 0 12px;line-height:1.6"></div>
       <div class="opts-mode" id="modeList"></div>
+      <div id="pePrint"></div>
 
       <!-- 🔒 실제 기출은 파일 자체(past.enc)가 암호화되어 있고, 코드를 넣어야 열립니다.
            위 개념 문제 모의고사는 자작 문항이라 코드 없이 그대로 풀립니다. -->
@@ -253,6 +254,7 @@
      past.enc 하나로 두었습니다. 코드를 넣으면 app.js 가 풀어서 채웁니다.
      (다시 구우려면 python build_lock.py — 평문 data/*.js 는 .gitignore) -->
 <script src="https://hongyul67-cpu.github.io/links/fixorder.js"></script>
+<script src="https://hongyul67-cpu.github.io/links/print-exam.js"></script>
 <!-- 개념 문제 은행: 컴활 2급 개념게임과 공유 (실패 시 app.js가 ../comhwal2/ 로 재시도) -->
 <script src="https://hongyul67-cpu.github.io/comhwal2/data/comp.js"></script>
 <script src="https://hongyul67-cpu.github.io/comhwal2/data/excel.js"></script>

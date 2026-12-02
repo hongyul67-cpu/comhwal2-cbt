@@ -237,6 +237,7 @@ function renderStart() {
       : '기출 회차에 든 문제는 그대로이고 나오는 <b>차례</b>와 <b>보기 차례</b>만 바뀝니다. (랜덤 모의고사는 원래부터 섞여 나옵니다)';
   }
   var box = $('modeList'); box.innerHTML = '';
+  if (window.PrintExam) PrintExam.refresh();
 
   // 1) 누적 오답
   var wn = loadWrong().length;
@@ -785,3 +786,35 @@ function unlockPast(pw, quiet) {
     })(0);
   } catch (e) {}
 })();
+
+/* =========================================================
+   교사용 시험지 PDF (links/print-exam.js)
+   교사 암호로 열었을 때만 단추가 보인다. 실제 기출 회차 · 120선 · 단원별 기출을 고를 수 있다.
+   순서는 원본(시험지) 번호 그대로, 섞지 않는다.
+   ========================================================= */
+if (window.PrintExam) PrintExam.attach({
+  tool: '컴퓨터활용능력 2급 필기', mount: '#pePrint',
+  isTeacher: function () { return !!(LOCK_INFO && LOCK_INFO.role === 'teacher'); },
+  sets: function () {
+    if (!PAST) return [];
+    function item(x) {
+      var fig = window.EXFIG ? EXFIG.html({ subj: x.subj, q: x.q, a: x.o[x.a], ex: x.ex }) : '';
+      return { q: verTag(x) + x.q, o: x.o, a: x.a, e: String(x.ex == null ? '' : x.ex) + fig };
+    }
+    var out = [];
+    (PAST.rounds || []).slice().sort(function (a, b) { return a.id < b.id ? 1 : a.id > b.id ? -1 : 0; })
+      .forEach(function (r) {
+        out.push({ id: r.id, title: r.name, group: '📄 ' + String(r.id).slice(0, 4) + '년 실제 기출', items: (r.qs || []).map(item) });
+      });
+    if (PAST.best && PAST.best.items && PAST.best.items.length)
+      out.push({ id: 'best', title: PAST.best.name, group: '⭐ 자주 나오는 기출', items: PAST.best.items.map(item) });
+    SUBJECTS.forEach(function (s) {
+      DANS[s.key].forEach(function (d) {
+        var list = danPool(s.key, d[0]);
+        if (list.length) out.push({ id: 'dan:' + s.key + '/' + d[0], title: s.label + ' ' + d[2], group: '📚 단원별 기출', items: list.map(item) });
+      });
+    });
+    return out;
+  },
+  css: '.vertag{display:block;font-size:.82em;border:1px solid #888;border-radius:3px;padding:1px 5px;margin:0 0 3px}'
+});
