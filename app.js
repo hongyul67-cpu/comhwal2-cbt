@@ -796,6 +796,7 @@ window.addEventListener('load', init);
    ========================================================= */
 var LOCK_KEY = 'ch2cbt_pw_v1', SHARED_KEY = 'hong_pw_v1';
 var LOCK_INFO = null;
+window.__weekCodeNow = function () { return (LOCK_INFO && LOCK_INFO.role === 'teacher' && LOCK_INFO.ms) ? lWeekCode(LOCK_INFO.ms, lMonday(new Date())) : Promise.resolve(null); };   // 결과 화면(공용 cbt-exam.js)에 「이번 주 학생 코드」 한 줄 — 교사로 열었을 때만 8자리, 아니면 null
 
 function lb64(x) { return Uint8Array.from(atob(x), function (c) { return c.charCodeAt(0); }); }
 function lIso(d) {
