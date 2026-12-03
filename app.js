@@ -359,13 +359,15 @@ function homeRender() {
     PAST.rounds.slice().sort(function (a, b) { return a.id < b.id ? 1 : a.id > b.id ? -1 : 0; }).forEach(function (r) {
       var y = String(r.id).slice(0, 4) + '년 실제 기출', n = (r.qs || []).length;
       meta[y] = meta[y] || { c: 0, q: 0, old: +String(r.id).slice(0, 4) <= 2020 }; meta[y].c++; meta[y].q += n;
-      items.push({ id: 'round:' + r.id, group: y, kind: 'exam', title: r.name, meta: '실제 기출 ' + n + '문항 · ' + (r.minutes || 40) + '분',
-        onClick: function () { startPastRound(r.id); } });
+      // 회차마다 연습(고르면 바로 정답·해설, 시간 제한 없음) · 실전 — 전기기능사 회차 목록과 같은 꼴
+      items.push({ id: 'row:' + r.id, group: y, kind: 'exam', title: r.name, meta: '실제 기출 ' + n + '문항 · ' + (r.minutes || 40) + '분',
+        actions: [{ id: 'prac:' + r.id, text: '✏️ 연습', onClick: function () { startPastRound(r.id, true); } },
+                  { id: 'round:' + r.id, text: '실전 ' + (r.minutes || 40) + '분 ▶', primary: true, onClick: function () { startPastRound(r.id); } }] });
     });
     // 같은 연도 안에서는 1회 → 2회 차례로
     items.sort(function (a, b) { return a.group < b.group ? 1 : a.group > b.group ? -1 : (a.id < b.id ? -1 : 1); });
     var gm = {}; Object.keys(meta).forEach(function (y) { gm[y] = meta[y].c + '회 · ' + meta[y].q + '문항' + (meta[y].old ? ' · Windows 7·엑셀 2010 시절' : ''); });
-    secs.push({ id: 'rounds', type: 'list', title: '📄 실제 기출 회차', desc: '연도를 눌러 펼치세요', groupFold: true, groupMeta: gm, items: items });
+    secs.push({ id: 'rounds', type: 'list', title: '📄 실제 기출 회차', desc: '연도를 눌러 펼치세요 · ✏️ 연습은 고르면 바로 정답·해설, 실전은 다 풀고 채점', groupFold: true, groupMeta: gm, items: items });
     var dans = [], total = 0;
     SUBJECTS.forEach(function (s) {
       DANS[s.key].forEach(function (d) {
@@ -434,16 +436,16 @@ function enterExam() {
    기출 회차·모의고사는 합격 판정(과목 평균 60 · 과락 40), 단원별·120선·오답 연습은 판정 없이 점수만 */
 var LAST_START = null;   // 결과 화면의 「같은 시험 다시」 — 마지막에 고른 시험을 그대로 다시 연다
 function cbtRun() {
-  var ex = exam, rev = !!ex.isReview;
+  var ex = exam, rev = !!ex.isReview, prac = !!ex.isPractice;
   hide('start'); hide('result'); hide('review'); hide('loading'); hide('exam');
   CBTExam.start({
-    tool: '컴퓨터활용능력 2급 필기', title: ex.title || '모의고사',
+    tool: '컴퓨터활용능력 2급 필기', title: ex.title || '모의고사', practice: prac,
     items: ex.qs.map(function (q, i) {
       return { q: verTag(q) + q.q, o: q.opts.map(function (o) { return o.t; }), a: q.ans, subject: q.subjName, no: i + 1,
         e: q.ex + (window.EXFIG ? EXFIG.html({ subj: q.subj, q: q.q, a: q.opts[q.ans] && q.opts[q.ans].t, ex: q.ex }) : '') };
     }),
-    minutes: ex.minutes, calc: true,
-    pass: rev ? false : { score: PASS_AVG, subjectMin: FAIL_UNDER, by: 'subjectAvg' },
+    minutes: prac ? undefined : ex.minutes, calc: true,
+    pass: (rev || prac) ? false : { score: PASS_AVG, subjectMin: FAIL_UNDER, by: 'subjectAvg' },
     subjects: SUBJECTS.map(function (s) { return s.name; }),
     css: '.vertag{font-size:.85em;margin:0 0 8px;padding:5px 9px;border-radius:8px;background:#fff4e6;color:#9a3412;font-weight:600}',
     retryText: '같은 시험 다시',
@@ -454,12 +456,14 @@ function cbtRun() {
       ex.qs.forEach(function (q, i) { q.sel = r.answers[i] == null ? null : r.answers[i]; });
       ex.result = grade();
       ex.durationSec = r.sec;
-      recordWrongs(ex.qs);          // 누적 오답 갱신(맞힌 건 제거, 틀린 건 추가)
-      /* 랭킹전 — 필기 CBT 는 실전이므로 RP 2배, 합격하면 보너스 30 */
-      ex.rp = hasRank()
+      // 누적 오답 갱신(맞힌 건 제거, 틀린 건 추가). 연습은 중간에 끝낼 수 있어 고른 문항만 — 안 푼 문항까지 오답으로 쌓지 않는다
+      recordWrongs(prac ? ex.qs.filter(function (q) { return q.sel !== null; }) : ex.qs);
+      /* 랭킹전 — 필기 CBT 는 실전이므로 RP 2배, 합격하면 보너스 30. 연습(정답을 보며 풂)은 계급 점수 없음 */
+      ex.rp = hasRank() && !prac
         ? CH2Rank.award(ex.result.totalCorrect, ex.result.totalQ - ex.result.totalCorrect, 2, (!rev && ex.result.pass) ? 30 : 0)
         : null;
-      return { html: (rev ? '<div style="font-size:14px;margin-bottom:6px">맞힌 문제는 오답 목록에서 빠졌어요 · 남은 오답 <b style="color:#c2410c">' + loadWrong().length + '문항</b></div>' : '') +
+      return { html: (prac ? '<div style="font-size:14px;margin-bottom:6px">틀린 문제는 <b>오답 다시 풀기</b>에 쌓였어요 · 쌓인 오답 <b style="color:#c2410c">' + loadWrong().length + '문항</b> · 계급 점수는 실전에서 올라요</div>' : '') +
+        (rev ? '<div style="font-size:14px;margin-bottom:6px">맞힌 문제는 오답 목록에서 빠졌어요 · 남은 오답 <b style="color:#c2410c">' + loadWrong().length + '문항</b></div>' : '') +
         rankBanner(ex.rp) + submitBtnHtml() };
     }
   });
@@ -474,8 +478,8 @@ function startExam(m) {
 }
 function mixOn() { var b = $('examMix'); return !!(b && b.checked); }
 /* 기출 회차 — 스위치를 끄면 시험지 그대로(문제·보기 순서 원본) */
-function startPastRound(id) {
-  LAST_START = function () { startPastRound(id); };
+function startPastRound(id, prac) {
+  LAST_START = function () { startPastRound(id, prac); };
   var r = roundById(id);
   if (!r || !r.qs || !r.qs.length) { alert('해당 회차를 불러오지 못했습니다.'); return; }
   var mins = r.minutes || 40;
@@ -485,7 +489,7 @@ function startPastRound(id) {
   exam = {
     qs: src.map(function (x) { return makeQ(x, !on, rnd); }),
     idx: 0, minutes: mins, deadline: Date.now() + mins * 60000,
-    timer: null, startTime: Date.now(), title: r.name, isPast: true,
+    timer: null, startTime: Date.now(), title: (prac ? '✏️ 연습 · ' : '') + r.name, isPast: true, isPractice: !!prac,
   };
   enterExam();
 }
@@ -708,8 +712,8 @@ function submitResult() {
     durationSec: exam.durationSec,
     labels: { score: '평균점수', correct: '맞힘', total: '문항수' },
     mode: '컴활 2급 필기 — ' + (exam.title || '모의고사') +
-          (exam.isReview ? ' (복습)' : (r.pass ? ' (합격)' : ' (불합격)')),
-    extra: ['필기 모의고사 응시'],
+          (exam.isReview ? ' (복습)' : exam.isPractice ? ' (연습)' : (r.pass ? ' (합격)' : ' (불합격)')),
+    extra: [exam.isPractice ? '필기 바로 채점 연습' : '필기 모의고사 응시'],
     wrong: rcWrongList(),
   });
 }
