@@ -230,7 +230,9 @@ function makeCard(title, desc, color, onclick) {
 }
 var OPEN_YEARS = {};
 function renderStart() {
-  hide('loading'); hide('exam'); hide('result'); hide('review'); show('start');
+  hide('loading'); hide('exam'); hide('result'); hide('review');
+  if (window.CBTHome) { hide('start'); return homeRender(); }   // 공용 첫 화면 틀(links/cbt-home.js). 못 불러오면 아래 예전 화면
+  show('start');
   var mb = $('examMix'), mn = $('examMixNote');
   if (mb && !mb.dataset.set) {
     mb.dataset.set = '1'; mb.checked = !fixMode();
@@ -315,6 +317,108 @@ function renderStart() {
 
   // 5) 기출이 아직 안 열렸으면 잠금 칸을 보인다 (개념 모의고사는 위에 이미 열려 있다)
   paintLock();
+}
+
+/* ---------- 첫 화면 — 공용 틀 links/cbt-home.js ----------
+   11개 CBT 도구가 같은 배치·같은 밝은 색(시험 화면과 같음)을 쓴다. 내용과 단추가 할 일만 여기서 넘긴다.
+   예전 #start 화면은 지우지 않는다 — 틀을 못 불러오면 그대로 쓴다.
+   같은 id(잠금 칸·시험지 PDF 자리)가 두 벌이 되지 않게 예전 쪽 id 는 처음 한 번 바꿔 둔다.
+   섞기 스위치는 예전 #examMix 를 그대로 기억 장소로 쓴다(mixOn 이 그것을 읽음). */
+var PAST_N = 0;            // 잠긴 기출 문항 수(past.enc 의 n)
+function pastOpen() { return !!(PAST && ((PAST.rounds && PAST.rounds.length) || (PAST.best && PAST.best.items && PAST.best.items.length))); }
+function homeOnce() {
+  if (homeOnce.done) return; homeOnce.done = true;
+  ['pePrint', 'lockPw', 'lockGo', 'lockMsg', 'lockN'].forEach(function (id) { var e = $(id); if (e) e.id = id + '-old'; });
+  var mb = $('examMix'); if (mb && !mb.dataset.set) { mb.dataset.set = '1'; mb.checked = !fixMode(); }
+}
+function homeRender() {
+  homeOnce();
+  var open = pastOpen(), wn = loadWrong().length, mb = $('examMix');
+  var modes = [
+    { id: 'learn', kind: 'learn', icon: '📘', title: '개념 먼저 배우기', desc: '컴활 2급 필기 개념게임 — 단원별로 정답을 보며 익혀요',
+      href: 'https://hongyul67-cpu.github.io/comhwal2/' },
+    { id: 'exam', kind: 'exam', icon: '🎲', title: '실전 모의고사', desc: '랜덤 40문항 · 40분 · 2과목 · 합격 판정', primary: true,
+      onClick: function () { startExam(MODES[3]); } }
+  ];
+  if (open && PAST.best && PAST.best.items && PAST.best.items.length)
+    modes.push({ id: 'best', kind: 'exam', icon: '⭐', title: PAST.best.name, desc: '자주 나오는 기출만 ' + PAST.best.items.length + '문항 · 넉넉한 시간', onClick: startBestRun });
+  modes.push({ id: 'review', kind: 'review', icon: '🔁', title: '오답 다시 풀기',
+    desc: wn ? '회차를 넘어 쌓인 오답 · 맞히면 목록에서 빠져요' : '아직 쌓인 오답이 없어요', badge: wn ? wn + '문항' : '', disabled: !wn,
+    onClick: startReviewExam });
+
+  var secs = [];
+  secs.push({ id: 'set', type: 'options', title: '⚙️ 시험 설정', rows: [{
+    type: 'check', key: 'mix', label: '기출 회차도 문제·보기 순서 섞기', value: !!(mb && mb.checked),
+    onChange: function (v) { if (mb) mb.checked = v; },
+    note: fixMode()
+      ? '🎓 <b>수업용 링크</b>로 들어왔습니다. 꺼 두면 기출은 시험지 번호 그대로라 «12번 보세요» 가 그대로 통합니다. 켜더라도 오늘 이 링크로 들어온 학생은 모두 같은 순서를 받습니다.'
+      : '기출 회차에 든 문제는 그대로이고 나오는 <b>차례</b>와 <b>보기 차례</b>만 바뀝니다. (랜덤 모의고사는 원래부터 섞여 나옵니다)'
+  }] });
+  if (open && PAST.rounds && PAST.rounds.length) {
+    var items = [], meta = {};
+    PAST.rounds.slice().sort(function (a, b) { return a.id < b.id ? 1 : a.id > b.id ? -1 : 0; }).forEach(function (r) {
+      var y = String(r.id).slice(0, 4) + '년 실제 기출', n = (r.qs || []).length;
+      meta[y] = meta[y] || { c: 0, q: 0, old: +String(r.id).slice(0, 4) <= 2020 }; meta[y].c++; meta[y].q += n;
+      items.push({ id: 'round:' + r.id, group: y, kind: 'exam', title: r.name, meta: '실제 기출 ' + n + '문항 · ' + (r.minutes || 40) + '분',
+        onClick: function () { startPastRound(r.id); } });
+    });
+    // 같은 연도 안에서는 1회 → 2회 차례로
+    items.sort(function (a, b) { return a.group < b.group ? 1 : a.group > b.group ? -1 : (a.id < b.id ? -1 : 1); });
+    var gm = {}; Object.keys(meta).forEach(function (y) { gm[y] = meta[y].c + '회 · ' + meta[y].q + '문항' + (meta[y].old ? ' · Windows 7·엑셀 2010 시절' : ''); });
+    secs.push({ id: 'rounds', type: 'list', title: '📄 실제 기출 회차', desc: '연도를 눌러 펼치세요', groupFold: true, groupMeta: gm, items: items });
+    var dans = [], total = 0;
+    SUBJECTS.forEach(function (s) {
+      DANS[s.key].forEach(function (d) {
+        var n = danPool(s.key, d[0]).length; total += n;
+        dans.push({ id: 'dan:' + s.key + '/' + d[0], group: s.label + ' ' + s.name, icon: d[1], title: d[2], meta: n + '문항', disabled: !n,
+          onClick: function () { startDanRun(s.key, d[0], d[2]); } });
+      });
+    });
+    secs.push({ id: 'dan', type: 'grid', title: '📚 단원별 기출', desc: '단원 16개 · ' + total + '문항 · 한 단원만 골라 풀기', fold: true, items: dans });
+  }
+  secs.push({ id: 'random', type: 'list', title: '🎯 과목별 · 하프 모의고사', desc: '개념 문항 + 기출을 섞어 랜덤으로', items: [
+    { id: 'subj1', kind: 'exam', title: MODES[0].nm, meta: MODES[0].ds, onClick: function () { startExam(MODES[0]); } },
+    { id: 'subj2', kind: 'exam', title: MODES[1].nm, meta: MODES[1].ds, onClick: function () { startExam(MODES[1]); } },
+    { id: 'half', kind: 'exam', title: MODES[2].nm, meta: MODES[2].ds, onClick: function () { startExam(MODES[2]); } }
+  ] });
+  secs.push({ id: 'files', type: 'list', title: '📎 자료', items: [
+    { id: 'xlsx', kind: 'link', title: '📗 엑셀 예제파일 내려받기', meta: '이론 체험 + 실기 예제 — 내려받아 엑셀에서 바로 연습',
+      href: 'https://hongyul67-cpu.github.io/comhwal2-excel/excel-files.html', target: '_blank' }
+  ] });
+
+  var teacher = !!(LOCK_INFO && LOCK_INFO.role === 'teacher' && LOCK_INFO.ms);
+  CBTHome.render({
+    tool: '컴퓨터활용능력 2급 필기', icon: '💻', sub: 'CBT 모의고사 · 실제 시험처럼 풀고 과락·합격까지 자동 판정',
+    stats: [{ value: '2과목', label: '컴퓨터일반 · 엑셀' }, { value: '40문항', label: '과목당 20문항' }, { value: '40분', label: '제한 시간' },
+            { value: '60점', label: '합격(과락 40)' }].concat(hasRank() ? [{ value: CH2Rank.tierOf(CH2Rank.rp()).name, label: '내 계급', sub: CH2Rank.rp() + ' RP' }] : []),
+    notice: '📌 <b>2027 출제기준(2027-01-01~) 반영</b> — 운영체제는 <b>Windows 11</b>, 1과목에 <b>「인공지능(AI) 기초」</b> 단원이 새로 생겼고 멀티미디어는 용어만 남았어요. 오피스는 2021 그대로예요. 옛 기준 기출에는 📌·🪟 표시를 붙였어요.',
+    lock: open ? { open: true, title: '실제 기출 ' + (PAST_N ? PAST_N + '문항 ' : '') + '열림' } : {
+      title: '실제 기출 ' + (PAST_N ? PAST_N + '문항' : '') + '은 코드를 넣어야 열려요',
+      desc: '시중 교재를 옮긴 문항이라 그대로 공개할 수 없습니다. 선생님께 받은 <b>이번 주 코드(8자리)</b>나 암호를 넣으세요.<br>' +
+            '아래 <b>랜덤·과목별 모의고사</b>는 자작 개념 문항이라 코드 없이 바로 풀 수 있어요.',
+      html: '<div class="ch-row"><input class="ch-input" id="lockPw" type="password" autocomplete="off" placeholder="이번 주 코드 또는 암호">' +
+            '<button type="button" class="ch-btn pri" id="lockGo">열기</button></div><div id="lockMsg" class="lk-m"></div>',
+      after: function (el) {
+        var inp = el.querySelector('#lockPw'), btn = el.querySelector('#lockGo');
+        btn.onclick = function () { var pw = inp.value.replace(/\s+/g, ''); if (!pw) { inp.focus(); return; } unlockPast(pw, false); };
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') btn.click(); });
+      }
+    },
+    modes: modes,
+    sections: secs,
+    teacher: {
+      html: (teacher ? '<div class="ch-muted">이번 주 학생 코드</div><div style="font-size:24px;font-weight:900;letter-spacing:.08em;margin:2px 0 10px" id="tWeek">…</div>' : '') +
+            '<div class="ch-row"><button type="button" class="ch-btn" data-ch="slides" id="slidesBtn">📽️ 수업 슬라이드 열기</button></div><div id="pePrint" style="margin-top:10px"></div>',
+      after: function (el) {
+        el.querySelector('#slidesBtn').onclick = function () { var b = $('openBoard'); if (b) b.click(); };
+        if (teacher) lWeekCode(LOCK_INFO.ms, lMonday(new Date())).then(function (c) {
+          var w = el.querySelector('#tWeek'); if (w) w.textContent = c.slice(0, 4) + ' ' + c.slice(4);
+        });
+      }
+    },
+    foot: '실제 기출 회차 + <b>컴활 2급 필기 개념게임</b> 문제 은행<br>합격 기준 — 매 과목 100점 만점 환산 · 한 과목이라도 <b>40점 미만이면 과락</b> · 과락 없이 <b>평균 60점 이상</b>이면 합격'
+  });
+  if (window.PrintExam) PrintExam.refresh();
 }
 
 /* ---------- 시험 진행 ---------- */
@@ -801,7 +905,11 @@ function unlockPast(pw, quiet) {
 /* 문항 수 표시 + 이전에 열었으면 조용히 자동 해제 */
 (function () {
   fetch('past.enc', { cache: 'no-store' }).then(function (r) { return r.json(); })
-    .then(function (b) { if ($('lockN')) $('lockN').textContent = (b.n || 0) + '문항'; })
+    .then(function (b) {
+      PAST_N = b.n || 0;
+      if ($('lockN')) $('lockN').textContent = PAST_N + '문항';
+      if (window.CBTHome && CBTHome.isOpen() && !pastOpen()) renderStart();   // 새 첫 화면의 잠금 칸 문항 수
+    })
     .catch(function () { if ($('lockN')) $('lockN').textContent = '(준비 중)'; });
 
   var go = function () {
