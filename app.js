@@ -75,6 +75,7 @@ function danPool(subj, dan) {
   return all.filter(function (x) { var k = dupKey(x); if (seen[k]) return false; seen[k] = 1; return true; });
 }
 function startDanRun(subj, dan, name) {
+  LAST_START = function () { startDanRun(subj, dan, name); };
   var items = danPool(subj, dan);
   if (!items.length) { alert('이 단원의 기출을 불러오지 못했습니다.'); return; }
   var mins = Math.max(10, items.length);
@@ -198,6 +199,7 @@ function reviewPool() {   // 누적 오답 → 실제 문항으로 복원 (복�
   return out;
 }
 function startReviewExam() {
+  LAST_START = function () { if (loadWrong().length) startReviewExam(); else renderStart(); };
   var pool = reviewPool();
   if (!pool.length) { alert('복습할 오답이 없어요.'); renderStart(); return; }
   var mins = Math.max(5, Math.ceil(pool.length * 0.75));
@@ -317,12 +319,49 @@ function renderStart() {
 
 /* ---------- 시험 진행 ---------- */
 function enterExam() {
+  if (window.CBTExam) return cbtRun();
   hide('start'); hide('result'); hide('review'); hide('loading'); show('exam');
   $('totalCnt').textContent = exam.qs.length;
   startTimer();
   renderQ();
 }
+/* 시험·결과 화면은 공용 cbt-exam.js (11개 CBT 도구가 같은 모양, 실제 시험장 형식).
+   채점 뒤 기록(누적 오답·계급·결과 제출)은 이 파일이 그대로 한다. 못 불러오면 예전 화면.
+   기출 회차·모의고사는 합격 판정(과목 평균 60 · 과락 40), 단원별·120선·오답 연습은 판정 없이 점수만 */
+var LAST_START = null;   // 결과 화면의 「같은 시험 다시」 — 마지막에 고른 시험을 그대로 다시 연다
+function cbtRun() {
+  var ex = exam, rev = !!ex.isReview;
+  hide('start'); hide('result'); hide('review'); hide('loading'); hide('exam');
+  CBTExam.start({
+    tool: '컴퓨터활용능력 2급 필기', title: ex.title || '모의고사',
+    items: ex.qs.map(function (q, i) {
+      return { q: verTag(q) + q.q, o: q.opts.map(function (o) { return o.t; }), a: q.ans, subject: q.subjName, no: i + 1,
+        e: q.ex + (window.EXFIG ? EXFIG.html({ subj: q.subj, q: q.q, a: q.opts[q.ans] && q.opts[q.ans].t, ex: q.ex }) : '') };
+    }),
+    minutes: ex.minutes, calc: true,
+    pass: rev ? false : { score: PASS_AVG, subjectMin: FAIL_UNDER, by: 'subjectAvg' },
+    subjects: SUBJECTS.map(function (s) { return s.name; }),
+    css: '.vertag{font-size:.85em;margin:0 0 8px;padding:5px 9px;border-radius:8px;background:#fff4e6;color:#9a3412;font-weight:600}',
+    retryText: '같은 시험 다시',
+    onRetry: function () { (LAST_START || renderStart)(); },
+    onExit: function () { renderStart(); },
+    onFinish: function (r) {
+      exam = ex;
+      ex.qs.forEach(function (q, i) { q.sel = r.answers[i] == null ? null : r.answers[i]; });
+      ex.result = grade();
+      ex.durationSec = r.sec;
+      recordWrongs(ex.qs);          // 누적 오답 갱신(맞힌 건 제거, 틀린 건 추가)
+      /* 랭킹전 — 필기 CBT 는 실전이므로 RP 2배, 합격하면 보너스 30 */
+      ex.rp = hasRank()
+        ? CH2Rank.award(ex.result.totalCorrect, ex.result.totalQ - ex.result.totalCorrect, 2, (!rev && ex.result.pass) ? 30 : 0)
+        : null;
+      return { html: (rev ? '<div style="font-size:14px;margin-bottom:6px">맞힌 문제는 오답 목록에서 빠졌어요 · 남은 오답 <b style="color:#c2410c">' + loadWrong().length + '문항</b></div>' : '') +
+        rankBanner(ex.rp) + submitBtnHtml() };
+    }
+  });
+}
 function startExam(m) {
+  LAST_START = function () { startExam(m); };
   exam = buildExam(m.counts, m.min, m.best);
   if (!exam.qs.length) { alert('문제를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'); return; }
   exam.title = m.nm;
@@ -332,6 +371,7 @@ function startExam(m) {
 function mixOn() { var b = $('examMix'); return !!(b && b.checked); }
 /* 기출 회차 — 스위치를 끄면 시험지 그대로(문제·보기 순서 원본) */
 function startPastRound(id) {
+  LAST_START = function () { startPastRound(id); };
   var r = roundById(id);
   if (!r || !r.qs || !r.qs.length) { alert('해당 회차를 불러오지 못했습니다.'); return; }
   var mins = r.minutes || 40;
@@ -346,6 +386,7 @@ function startPastRound(id) {
   enterExam();
 }
 function startBestRun() {
+  LAST_START = startBestRun;
   var items = bestPool(null);
   if (!items.length) { alert('기출 모음을 불러오지 못했습니다.'); return; }
   var mins = Math.max(20, items.length);
