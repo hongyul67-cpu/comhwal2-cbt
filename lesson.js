@@ -29,10 +29,10 @@ st.textContent =
   '#bp-in.compact .bp-fig .cbfig svg{max-height:18vh}' +
   '#bp .bp-fig table.cb{border-collapse:collapse;width:100%;' +
   '  font-size:clamp(12px,1.05vw,19px);font-family:"Malgun Gothic",sans-serif}' +
-  '#bp .bp-fig table.cb th,#bp .bp-fig table.cb td{border:1px solid #2f3b4f;padding:4px 8px;text-align:left}' +
-  '#bp .bp-fig table.cb th{background:#1f2836;font-weight:800;color:#cfe4ff}' +
-  '#bp .bp-fig table.cb td.k{color:#9fe0ff;font-weight:800;white-space:nowrap}' +
-  '#bp .bp-fig .cbcap{font-size:clamp(11px,1vw,16px);color:#9fb3cc;text-align:center;line-height:1.4}';
+  '#bp .bp-fig table.cb th,#bp .bp-fig table.cb td{border:1px solid #cbd5e1;padding:4px 8px;text-align:left}' +
+  '#bp .bp-fig table.cb th{background:#f3f6fc;font-weight:800;color:#1c2430}' +
+  '#bp .bp-fig table.cb td.k{color:#1d4ed8;font-weight:800;white-space:nowrap}' +
+  '#bp .bp-fig .cbcap{font-size:clamp(11px,1vw,16px);color:#4b5263;font-weight:700;text-align:center;line-height:1.4}';
 document.head.appendChild(st);
 
 /* ── 그림 도우미 ── */
@@ -54,18 +54,18 @@ function S(w, h, body, cap) {
 }
 function box(x, y, w, h, fill, stroke) {
   return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="8" fill="' +
-    (fill || '#1f2836') + '" stroke="' + (stroke || '#4f7cff') + '" stroke-width="2"/>';
+    (fill || '#f3f6fc') + '" stroke="' + (stroke || '#4f7cff') + '" stroke-width="2"/>';
 }
 function tx(x, y, s, size, weight, fill) {
   return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + (size || 15) +
-    '" font-weight="' + (weight || 700) + '" fill="' + (fill || '#eef3fb') +
+    '" font-weight="' + (weight || 700) + '" fill="' + (fill || '#1c2430') +
     '" font-family="Malgun Gothic,sans-serif">' + s + '</text>';
 }
 function arrow(x1, y, x2, col) {
   return '<line x1="' + x1 + '" y1="' + y + '" x2="' + (x2 - 8) + '" y2="' + y + '" stroke="' +
-    (col || '#7cc6ff') + '" stroke-width="2.5"/>' +
+    (col || '#1d6fd6') + '" stroke-width="2.5"/>' +
     '<polygon points="' + x2 + ',' + y + ' ' + (x2 - 10) + ',' + (y - 5) + ' ' + (x2 - 10) + ',' + (y + 5) +
-    '" fill="' + (col || '#7cc6ff') + '"/>';
+    '" fill="' + (col || '#1d6fd6') + '"/>';
 }
 
 var FIG = {};
@@ -75,11 +75,11 @@ FIG.exam = function () {
   [['1과목', '컴퓨터 일반', '20문항'], ['2과목', '스프레드시트 일반', '20문항']].forEach(function (v, i) {
     var x = 40 + i * 350;
     o += box(x, 25, 320, 95);
-    o += tx(x + 160, 55, v[0], 17, 800, '#7cc6ff');
+    o += tx(x + 160, 55, v[0], 17, 800, '#1d6fd6');
     o += tx(x + 160, 82, v[1], 19, 800);
-    o += tx(x + 160, 106, v[2], 15, 700, '#9fb3cc');
+    o += tx(x + 160, 106, v[2], 15, 700, '#4b5263');
   });
-  o += tx(400, 150, '두 과목을 이어서 <tspan fill="#ffd166">40문항 · 40분</tspan> 안에 푼다', 16, 700);
+  o += tx(400, 150, '두 과목을 이어서 <tspan fill="#b7791f">40문항 · 40분</tspan> 안에 푼다', 16, 700);
   return S(800, 165, o, '한 과목만 잘해서는 붙지 않는다 — 과락이 있다');
 };
 
@@ -101,8 +101,8 @@ FIG.cbt = function () {
     o += tx(x + 120, y + 34, (i + 1) + '. ' + s, 16, 700);
     if (i % 3 < 2) o += arrow(x + 243, y + 28, x + 263);
   });
-  o += arrow(500, 100, 60, '#37d68f');
-  return S(800, 200, o, 'CBT 라서 <tspan fill="#37d68f">제출하면 그 자리에서</tspan> 합격 여부가 나온다');
+  o += arrow(500, 100, 60, '#1e9e6f');
+  return S(800, 200, o, 'CBT 라서 <tspan fill="#1e9e6f">제출하면 그 자리에서</tspan> 합격 여부가 나온다');
 };
 
 FIG.keys = function () {
@@ -141,12 +141,12 @@ FIG.speed = function () {
   var o = '';
   u.forEach(function (v, i) {
     var x = 20 + i * 130;
-    o += box(x, 30 + i * 3, 115, 62, i === 5 ? '#16324a' : '#1f2836');
-    o += tx(x + 57, 55 + i * 3, v, 20, 800, '#7cc6ff');
-    o += tx(x + 57, 78 + i * 3, e[i], 14, 700, '#9fb3cc');
+    o += box(x, 30 + i * 3, 115, 62, i === 5 ? '#e6f6ee' : '#f3f6fc');
+    o += tx(x + 57, 55 + i * 3, v, 20, 800, '#1d6fd6');
+    o += tx(x + 57, 78 + i * 3, e[i], 14, 700, '#4b5263');
   });
-  o += arrow(30, 118, 770, '#37d68f');
-  o += tx(400, 140, '오른쪽으로 갈수록 <tspan fill="#37d68f">빠르다(작다)</tspan>', 16, 700);
+  o += arrow(30, 118, 770, '#1e9e6f');
+  o += tx(400, 140, '오른쪽으로 갈수록 <tspan fill="#1e9e6f">빠르다(작다)</tspan>', 16, 700);
   return S(800, 155, o, '느린 것부터 ms → μs → ns → ps → fs → as');
 };
 
@@ -234,17 +234,17 @@ FIG.func = function () {
 
 FIG.filter = function () {
   var o = '';
-  o += box(30, 20, 340, 130, '#16324a', '#37d68f');
-  o += tx(200, 45, '같은 행에 나란히', 16, 800, '#37d68f');
-  o += tx(200, 72, '학년   점수', 15, 700, '#9fb3cc');
+  o += box(30, 20, 340, 130, '#e6f6ee', '#1e9e6f');
+  o += tx(200, 45, '같은 행에 나란히', 16, 800, '#1e9e6f');
+  o += tx(200, 72, '학년   점수', 15, 700, '#4b5263');
   o += tx(200, 98, '2      &gt;=90', 17, 800);
-  o += tx(200, 130, '둘 다 맞아야 뽑힌다 (그리고)', 15, 700, '#37d68f');
-  o += box(430, 20, 340, 130, '#2a1a1e', '#ffb3bd');
-  o += tx(600, 45, '다른 행에 따로', 16, 800, '#ffb3bd');
-  o += tx(600, 72, '학년   점수', 15, 700, '#9fb3cc');
+  o += tx(200, 130, '둘 다 맞아야 뽑힌다 (그리고)', 15, 700, '#1e9e6f');
+  o += box(430, 20, 340, 130, '#fdecef', '#c0304a');
+  o += tx(600, 45, '다른 행에 따로', 16, 800, '#c0304a');
+  o += tx(600, 72, '학년   점수', 15, 700, '#4b5263');
   o += tx(600, 95, '2', 17, 800);
   o += tx(600, 118, '        &gt;=90', 17, 800);
-  o += tx(600, 142, '하나만 맞아도 뽑힌다 (또는)', 15, 700, '#ffb3bd');
+  o += tx(600, 142, '하나만 맞아도 뽑힌다 (또는)', 15, 700, '#c0304a');
   return S(800, 160, o, '고급 필터는 조건을 «어느 행에 쓰는가»로 갈린다');
 };
 
