@@ -892,7 +892,7 @@ function unlockPast(pw, quiet) {
           var n = (blob.n || 0);
           if (!quiet && isTeacherNow()) {
             return weekNow().then(function (c) {
-              say('✅ 기출 ' + n + '문항이 열렸어요!' + (LOCK_INFO.sem ? ' (' + LOCK_INFO.sem + '학기 교사 코드)' : '') + '<br><b style="color:var(--gold)">이번 주 학생 코드 — '
+              say('✅ 기출 ' + n + '문항이 열렸어요!' + (LOCK_INFO.sem ? ' (' + LOCK_INFO.sem + '학기 교사 코드)' : '') + '<br><b style="color:var(--goldtx)">이번 주 학생 코드 — '
                 + (c ? c.slice(0, 4) + ' ' + c.slice(4) : '–') + '</b>', 'ok');
               return true;
             });

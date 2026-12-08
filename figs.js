@@ -1070,8 +1070,10 @@ var FIGS = (function () {
       s += box(142, 172, 116, 30, { fill: C.purpleL, c: C.purple, w: 1.4, r: 6, label: '처리 프로그램', size: 14 });
       s += t(72, 216, '감시', { a: 'm', size: 13 }) + t(72, 234, '작업 관리', { a: 'm', size: 13 }) + t(72, 252, '데이터 관리', { a: 'm', size: 13 });
       s += t(200, 216, '언어 번역', { a: 'm', size: 13 }) + t(200, 234, '서비스(유틸리티)', { a: 'm', size: 13 }) + t(200, 252, '문제 처리', { a: 'm', size: 13 });
+      /* 유틸리티는 시스템 소프트웨어(처리 프로그램의 서비스) 쪽 — 응용 아래에 붙은 것처럼 보여 화살표로 이음 (12-08 검수) */
       s += box(282, 196, 186, 60, { fill: C.yellowL, c: C.grayM, w: 1, r: 8 }) + t(375, 214, '유틸리티 = 보조 프로그램', { a: 'm', size: 13, b: 1, halo: false }) + t(375, 236, '압축 · 백신 · 디스크 관리', { a: 'm', size: 13, halo: false });
-      return F.svg(480, 270, s);
+      s += arrow(282, 228, 254, 234, { c: C.blue, w: 1.6, head: 8, dash: '4 3' }) + t(375, 266, '시스템 소프트웨어에 속한다', { a: 'm', size: 12, b: 1, c: C.blue });
+      return F.svg(480, 276, s);
     } };
 
   R.license = { topics: ['comp/sw'], cards: ['프리웨어 / 셰어웨어', '데모 / 트라이얼 버전'],
@@ -1479,7 +1481,7 @@ var FIGS = (function () {
       s += line(N.a[0], N.a[1], N.b[0], N.b[1], { c: C.orange, w: 3.2 }) + line(N.b[0], N.b[1], N.d[0], N.d[1], { c: C.orange, w: 3.2 }) + line(N.d[0], N.d[1], N.e[0], N.e[1], { c: C.orange, w: 3.2 });
       ['a', 'b', 'c', 'd'].forEach(function (k) { s += router(N[k][0], N[k][1], { c: C.orange }); });
       s += monitor(390, 58, 60, 36) + t(420, 118, '목적지', { a: 'm', size: 13 });
-      s += t(320, 124, '가장 알맞은 길을 골라 보낸다', { a: 'm', size: 13, b: 1, c: C.orange });
+      s += t(270, 124, '가장 알맞은 길을 골라 보낸다', { a: 'm', size: 13, b: 1, c: C.orange });   /* 「목적지」와 겹쳐 왼쪽으로 (12-08 검수) */
       s += hdiv(146);
       s += t(20, 170, '게이트웨이', { size: 16, b: 1, c: C.purple });
       s += box(20, 186, 150, 50, { fill: C.blueL, c: C.blue, w: 1.6, r: 8 }) + t(95, 204, '네트워크 A', { a: 'm', size: 14, b: 1, halo: false }) + t(95, 224, '프로토콜 ㉮', { a: 'm', size: 13, c: C.sub, halo: false });
