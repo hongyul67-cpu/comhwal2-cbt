@@ -435,15 +435,15 @@ span.gi-veil{display:inline-block}
           '요점 속 <b>파란 빈칸</b>은 눌러야 답이 보입니다.',
       menu: menu,
       /* pic — 해설 그림(figs.js)을 슬라이드에도. figq:1 이면 정답 이름표(ans)를 ? 로 가린다 */
-      fig: function(s){ return FVEIL((function(){
+      fig: function(s){
         if (s.fig && LF[s.fig]) return LF[s.fig]();
-        if (s.pic && window.FIG && FIG.has(s.pic)) return FIG.figure(s.pic, s.figq ? { labels:false } : {});
+        if (s.pic && window.FIG && FIG.has(s.pic)) return FIG.figure(s.pic, {labels:true});
         return '';
-      })(), s); }
+      }
     });
   };
 })();
 </script>
 
-</body>
+<script>(function(){var s=document.createElement("script");s.dataset.deck="cbt";s.src=location.protocol==="file:"?"../컴활2급 필기 개념게임/slide-links.js":"https://hongyul67-cpu.github.io/comhwal2/slide-links.js";document.head.appendChild(s);})();</script></body>
 </html>
