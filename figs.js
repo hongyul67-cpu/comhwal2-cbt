@@ -701,9 +701,9 @@ var FIGS = (function () {
     } };
 
   R.codes = { topics: ['comp/sys'], cards: ['ASCII 코드', 'BCD 코드', 'EBCDIC 코드', '유니코드(Unicode)'],
-    cap: '문자 코드는 비트 수로 외운다 — BCD 6비트(64가지) · ASCII 7비트(128가지) · EBCDIC 8비트(256가지) · 유니코드 16비트',
+    cap: '문자 코드는 비트 수로 외운다 — BCD 6비트(64가지) · ASCII 7비트(128가지) · EBCDIC 8비트(256가지) · UTF-16 코드 단위 16비트(코드 포인트당 1~2단위)',
     draw: function () {
-      var s = '', rows = [['BCD', 6, '64가지', '영문 소문자 ✕'], ['ASCII', 7, '128가지', '통신 · PC'], ['EBCDIC', 8, '256가지', '대형 컴퓨터'], ['유니코드', 16, '2바이트', '전 세계 문자']];
+      var s = '', rows = [['BCD', 6, '64가지', '영문 소문자 ✕'], ['ASCII', 7, '128가지', '통신 · PC'], ['EBCDIC', 8, '256가지', '대형 컴퓨터'], ['UTF-16', 16, '코드 단위', '1~2단위']];
       rows.forEach(function (r, i) {
         var y = 20 + i * 56, c = [C.sub, C.blue, C.orange, C.green][i], f = [C.grayL, C.blueL, C.orangeL, C.greenL][i];
         s += t(18, y + 13, r[0], { size: 16, b: 1, c: c });
@@ -2294,7 +2294,7 @@ var FIGS = (function () {
     } };
 
   R.hashes = { topics: ['excel/formula'], cards: ['##### 표시'],
-    cap: '##### 는 오류가 아니다 — 열 너비가 좁아 숫자를 다 못 보여 줄 때 나타나고, 열을 넓히면 사라진다',
+    cap: '#####는 열이 좁거나 날짜·시간이 음수이면 나타난다. 너비를 늘린 뒤 값도 확인한다.',
     draw: function () {
       var s = box(30, 30, 30, 26, { fill: C.grayL, c: C.grayM, w: 1, r: 0, label: 'B', size: 13 }) + box(30, 56, 30, 34, { fill: '#fff', c: C.ink, w: 1.4, r: 0 }) + t(45, 73, '####', { a: 'm', size: 11, b: 1, c: C.red, halo: false });
       s += t(45, 112, '좁은 열', { a: 'm', size: 13, c: C.sub });
@@ -3074,7 +3074,7 @@ var FIGS = (function () {
     } };
 
   R.macroname = { topics: ['excel/print'], cards: ['매크로 이름 규칙', '매크로 바로 가기 키'], slide: ['excel/print#6'],
-    cap: '매크로 이름 — 첫 글자는 문자, 공백·특수문자는 안 된다. 바로 가기 키는 Ctrl+소문자(Ctrl+Shift+대문자), 기본 단축키보다 매크로가 우선',
+    cap: '매크로 이름 — 첫 글자는 문자, 공백·특수문자는 안 된다. 바로 가기 키는 Ctrl+소문자(Ctrl+Shift+대문자), 해당 문서를 열고 실행을 허용하면 매크로가 우선',
     draw: function () {
       var s = win(14, 14, 220, 120, '매크로 기록', { btn: false });
       s += t(26, 52, '매크로 이름', { size: 12, halo: false }) + box(26, 62, 196, 24, { fill: '#fff', c: C.blue, w: 1.4, r: 3 }) + t(34, 74, '일보정리', { size: 14, halo: false });

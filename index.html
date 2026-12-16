@@ -183,7 +183,7 @@
   .choice.wrong{box-shadow:0 3px 0 #ff8a9a}
 </style>
 </head>
-<body data-build="bc4f5693">
+<body data-build="c79dddd2">
 <div class="wrap">
   <div id="loading" class="loading">문제 은행을 불러오는 중…</div>
 
@@ -393,30 +393,16 @@ span.gi-veil{display:inline-block}
       alert('수업자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.'); return;
     }
     var ALL = window.LESSON, LF = window.LESSFIG || {}, units = [];
-    /* 수업 슬라이드 정답 유출 막기(12-09) — 그림·캡션·발문·퀴즈 글자에 그 장 빈칸({{답}})이 있으면 빈칸을 다 열 때까지 흐림. 띄어쓰기·기호는 빼고 견준다 */
-    var norm = function(x){ return String(x).replace(/<[^>]+>/g,' ').replace(/&[a-z#0-9]+;/gi,' ').replace(/[\s·,()\[\]~\-–—→\/:.「」]+/g,''); };
-    var leak = function(txt, pts){
-      var T = norm(txt), re = /\{\{([^}]+)\}\}/g, m, all = (pts||[]).join(' ');
-      while((m = re.exec(all))){ var A = norm(m[1]); if(A && T.indexOf(A) >= 0) return true; }
-      return false;
-    };
-    var QLOCK = function(w){ return '<span class="gi-qlock">🔒 빈칸을 다 열면 '+w+'가 보여요</span>'; };
-    var VW = function(x){ return '<span class="gi-veil">'+x+'</span>'; };
-    var FVEIL = function(h, s){ return (h && leak(h, s.pts)) ? '<div class="gi-vw"><div class="gi-veil">' + h + '</div></div>' : h; };
-    ALL = ALL.map(function(s0){
-      var s = {}; for(var k in s0) s[k] = s0[k];
-      var lk = function(t){ return t != null && t !== '' && leak(t, s.pts); };
-      if(lk(s.cap)) s.cap = VW(s.cap);
-      if(lk(s.ask)) s.ask = QLOCK('발문') + VW(s.ask);
-      if(s.ansq && (lk(s.ansq) || (s.anso||[]).some(lk) || lk(s.anse))){
-        s.ansq = QLOCK('퀴즈') + VW(s.ansq);
-        s.anso = (s.anso||[]).map(VW);
-        if(s.anse) s.anse = VW(s.anse);
-      } else if(!s.ansq && lk(s.anse)) s.anse = VW(s.anse);
-      if(s.svg) s.svg = FVEIL(s.svg, s);
+    // 제목만으로 찾지 못한 연결도 과목과 장에 맞춰 준다. 다른 사례인 연습 파일은 응용으로 남긴다.
+    var study = [null,null,null,'comp.win','comp.file','comp.winsys','comp.net','comp.sys','comp.sys','comp.hw','comp.hw','comp.sw','comp.net','comp.multi','excel.basic','excel.basic','excel.basic','excel.format','excel.format','excel.formula','excel.func','excel.func','excel.data','excel.analysis','excel.analysis','excel.print','excel.print',null];
+    ALL = ALL.map(function(slide,i){
+      var s=Object.assign({},slide), unit=study[i];
+      if(unit) {
+        var more=(slide.materials||[]).filter(function(a){return !/comhwal2-cbt\/$|comhwal2\/\?unit=/.test(a.url);});
+        s.materials=[{label:'응용 · '+slide.t+' 단원 연습',url:'https://hongyul67-cpu.github.io/comhwal2/?unit='+unit}].concat(more);
+      }else s.materials=[{label:'응용 · 필기 모의시험 연습',url:'https://hongyul67-cpu.github.io/comhwal2-cbt/'}];
       return s;
     });
-
     ALL.forEach(function(s){ if(units.indexOf(s.u)<0) units.push(s.u); });
     var menu = units.map(function(u){
       var list = ALL.filter(function(s){ return s.u===u; });
@@ -431,7 +417,7 @@ span.gi-veil{display:inline-block}
                 run:{ kind:'blank' } });
     BoardPro.open({
       title:'📽️ 컴활 2급 필기 · 수업 슬라이드',
-      sub:'요점 → <b>발문</b> → 퀴즈 → 정답을 하나씩 엽니다. 화면 어디든 바로 판서됩니다.<br>'+
+      sub:'그림에서 근거 찾기 → 요점 설명 → <b>같이 복습하자</b>. 형성평가는 단원 끝에 따로 엽니다.<br>'+
           '요점 속 <b>파란 빈칸</b>은 눌러야 답이 보입니다.',
       menu: menu,
       /* pic — 해설 그림(figs.js)을 슬라이드에도. figq:1 이면 정답 이름표(ans)를 ? 로 가린다 */

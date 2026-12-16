@@ -141,7 +141,7 @@ function makeQ(item, keepOrder, rnd) {
 var VER_LABEL = { win7: '원문: Windows 7 기준', xl2010: '원문: Excel 2010 기준' };
 function verTag(q) {
   if (!q) return '';
-  var s = VER_LABEL[q.ver] ? '<div class="vertag">📎 ' + VER_LABEL[q.ver] + ' · 정답은 Windows 10 · 엑셀 2021 로 확인한 문항이에요</div>' : '';
+  var s = VER_LABEL[q.ver] ? '<div class="vertag">📎 ' + VER_LABEL[q.ver] + ' · 출제 당시 환경으로 풉니다. 현재 버전과 메뉴·명칭이 다를 수 있습니다.</div>' : '';
   if (q.k27 === 'out') s += '<div class="vertag k27">📌 2027 출제기준(2027-01-01~)에서 빠진 범위예요 — 참고로만 풀어 보세요</div>';
   if (q.k27 === 'win11') s += '<div class="vertag k27">🪟 Windows 11 에서는 달라요 — ' + (q.k27n || '') + '</div>';
   return s;
@@ -393,7 +393,7 @@ function homeRender() {
     tool: '컴퓨터활용능력 2급 필기', icon: '💻', sub: 'CBT 모의고사 · 실제 시험처럼 풀고 과락·합격까지 자동 판정',
     stats: [{ value: '2과목', label: '컴퓨터일반 · 엑셀' }, { value: '40문항', label: '과목당 20문항' }, { value: '40분', label: '제한 시간' },
             { value: '60점', label: '합격(과락 40)' }].concat(hasRank() ? [{ value: CH2Rank.tierOf(CH2Rank.rp()).name, label: '내 계급', sub: CH2Rank.rp() + ' RP' }] : []),
-    notice: '📌 <b>2027 출제기준(2027-01-01~) 반영</b> — 운영체제는 <b>Windows 11</b>, 1과목에 <b>「인공지능(AI) 기초」</b> 단원이 새로 생겼고 멀티미디어는 용어만 남았어요. 오피스는 2021 그대로예요. 옛 기준 기출에는 📌·🪟 표시를 붙였어요.',
+    notice: '<b>2026년은 Windows 10, 2027년 1월부터는 Windows 11과 인공지능 기초</b> · Office 2021은 공통입니다. 옛 기출은 제시한 환경으로 풉니다. 조건을 보완한 문항은 학습용으로 표시했습니다. 일부 회차는 문항 수가 달라 과목별 정답률의 평균으로 연습 점수를 냅니다.',
     lock: open ? { open: true, title: '실제 기출 ' + (PAST_N ? PAST_N + '문항 ' : '') + '열림' + (teacher && LOCK_INFO.sem ? ' — ' + LOCK_INFO.sem + '학기 교사 코드' : '') } : {
       title: '실제 기출 ' + (PAST_N ? PAST_N + '문항' : '') + '은 코드를 넣어야 열려요',
       desc: '시중 교재를 옮긴 문항이라 그대로 공개할 수 없습니다. 선생님께 받은 <b>이번 주 코드(8자리)</b>나 암호를 넣으세요.<br>' +
@@ -445,7 +445,7 @@ function cbtRun() {
         e: q.ex + (window.EXFIG ? EXFIG.html({ subj: q.subj, q: q.q, a: q.opts[q.ans] && q.opts[q.ans].t, ex: q.ex }) : '') };
     }),
     minutes: prac ? undefined : ex.minutes, calc: true,
-    pass: (rev || prac) ? false : { score: PASS_AVG, subjectMin: FAIL_UNDER, by: 'subjectAvg' },
+    pass: (rev || prac) ? false : { score: PASS_AVG, subjectMin: FAIL_UNDER, by: 'subjectAvg', exactAverage: true },
     subjects: SUBJECTS.map(function (s) { return s.name; }),
     css: '.vertag{font-size:.85em;margin:0 0 8px;padding:5px 9px;border-radius:8px;background:#fff4e6;color:#9a3412;font-weight:600}',
     retryText: '같은 시험 다시',
@@ -602,11 +602,14 @@ function grade() {
   var used = Object.keys(per).filter(function (k) { return per[k].total > 0; });
   var scores = used.map(function (k) {
     var p = per[k];
-    return { key: k, name: p.name, correct: p.correct, total: p.total, score: Math.round(p.correct / p.total * 100) };
+    return { key: k, name: p.name, correct: p.correct, total: p.total, score: Math.round(10000 * p.correct / p.total) / 100 };
   });
-  var avg = Math.round(scores.reduce(function (a, x) { return a + x.score; }, 0) / scores.length);
-  var hasFail = scores.some(function (x) { return x.score < FAIL_UNDER; });
-  var pass = !hasFail && avg >= PASS_AVG;
+  var n = 0, d = 1;
+  scores.forEach(function (x) { n = n * x.total + x.correct * d; d *= x.total; });
+  d *= scores.length;
+  var avg = d ? Math.round(10000 * n / d) / 100 : 0;
+  var hasFail = scores.some(function (x) { return 100 * x.correct < FAIL_UNDER * x.total; });
+  var pass = d > 0 && !hasFail && 100 * n >= PASS_AVG * d;
   var totalCorrect = exam.qs.filter(function (q) { return q.sel === q.ans; }).length;
   return { scores: scores, avg: avg, pass: pass, hasFail: hasFail, totalCorrect: totalCorrect, totalQ: exam.qs.length };
 }
